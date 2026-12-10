@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmdirSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -70,7 +70,7 @@ test('runs the installed CLI through a linked skill directory', t => {
   const alias = join(tmp, 'linked');
   const data = join(tmp, 'fixture.json');
   t.after(() => {
-    if (existsSync(alias)) rmdirSync(alias);
+    rmSync(alias, { force: true });
     if (existsSync(data)) unlinkSync(data);
     rmdirSync(tmp);
   });
