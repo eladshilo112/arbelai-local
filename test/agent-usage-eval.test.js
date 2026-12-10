@@ -1,5 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, rmdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { compare } from '../skills/agent-usage-eval/scripts/compare.mjs';
 
 function pair(caseId, heldOut = false) {
@@ -58,4 +63,20 @@ test('separates cost-neutral results from quality regressions', () => {
   const second = pair('holdout', true);
   first.candidate.input = second.candidate.input = 100;
   assert.equal(compare([first, second]).decision, 'no-token-reduction');
+});
+
+test('runs the installed CLI through a linked skill directory', t => {
+  const tmp = mkdtempSync(join(tmpdir(), 'agent-usage-link-'));
+  const alias = join(tmp, 'linked');
+  const data = join(tmp, 'fixture.json');
+  t.after(() => {
+    rmSync(alias, { force: true });
+    if (existsSync(data)) unlinkSync(data);
+    rmdirSync(tmp);
+  });
+  const scripts = fileURLToPath(new URL('../skills/agent-usage-eval/scripts/', import.meta.url));
+  symlinkSync(scripts, alias, 'junction');
+  writeFileSync(data, JSON.stringify([pair('ordinary'), pair('holdout', true)]));
+  const stdout = execFileSync(process.execPath, [join(alias, 'compare.mjs'), data], { encoding: 'utf8' });
+  assert.equal(JSON.parse(stdout).decision, 'measured-improvement');
 });

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const controls = ['client', 'version', 'model', 'effort', 'cache', 'setup'];
@@ -75,7 +74,8 @@ export function compare(items) {
   return { decision, baselineTokens, candidateTokens, tokenDelta, heldOutDelta, cases };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+const entry = process.argv[1];
+if (entry && existsSync(entry) && import.meta.url === pathToFileURL(realpathSync(entry)).href) {
   try {
     const file = process.argv[2];
     if (!file || process.argv.length !== 3) throw new Error('Usage: node compare.mjs paired-runs.json');
