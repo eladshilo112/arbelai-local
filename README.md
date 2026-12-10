@@ -106,6 +106,13 @@ Evidence Receipt
 
 ראו [ARCHITECTURE.md](ARCHITECTURE.md), [THREAT_MODEL.md](THREAT_MODEL.md) ו [PRIVACY.md](PRIVACY.md).
 
+## סקילים לביקורת הקשר ולמדידת שימוש
+
+- [Agent Context Audit](skills/agent-context-audit/SKILL.md) בודק אילו הוראות וכלים נכנסים בפועל להקשר, ובוחר שינוי אחד שאפשר לבדוק ולהחזיר.
+- [Agent Usage Eval](skills/agent-usage-eval/SKILL.md) משווה הרצות לפני ואחרי. ההשוואה בודקת איכות וגבולות פעולה לצד צריכת הטוקנים.
+
+הסקילים עובדים באופן עצמאי מהקרנל. אפשר להעתיק כל תיקיית סקיל בשלמותה למיקום הסקילים של הלקוח. כלי ההשוואה קורא קובץ JSON מקומי, לפי [חוזה המדידה](skills/agent-usage-eval/references/measurement.md).
+
 ## בדיקות
 
 ```powershell
